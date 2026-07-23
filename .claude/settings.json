@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(**)",
+      "Glob(**)",
+      "Grep(**)",
+      "Edit(**)",
+      "Write(**)",
+      "Bash(git *)",
+      "Bash(dotnet *)",
+      "Bash(ping -n 2 192.168.1.1)",
+      "Bash(curl -s -m 8 -i http://192.168.1.1/)"
+    ],
+    "defaultMode": "acceptEdits"
+  },
+  "agent": "rd-lead"
+}
