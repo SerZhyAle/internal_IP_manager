@@ -8,7 +8,7 @@ A single-window VB.NET WinForms desktop app (.NET 8, Windows-only) for managing 
 
 ## Unified Rules (canon)
 
-- **Consumption model: REFERENCE.** The cross-project conventions (repo layout, docs, dev discipline, testing, git, agent usage) live in the SZA Unified Rules canon at `P:\WEB\sites.google.comsiteszaodua\Unified_Rules` - start at `README.md`, then `NEW_PROJECT_CHECKLIST.md`. This file keeps only this repo's **deltas and specifics**; it never re-authors a universal rule. Fix a universal rule in the canon, not here.
+- **Consumption model: REFERENCE.** The cross-project conventions (repo layout, docs, dev discipline, testing, git, agent usage) live in the SZA Unified Rules canon, installed as the `sza` Claude Code plugin from `github.com/SerZhyAle/sza-unified-rules` - start at its `rules/INVARIANTS.md`, then `rules/NEW_PROJECT_CHECKLIST.md`. Adoption is stamped in `.sza-canon.json`. This file keeps only this repo's **deltas and specifics**; it never re-authors a universal rule. Fix a universal rule in the canon, not here.
 - **Overlay: A (Windows desktop) - source shape only; internal, unshipped tool.** DIVERGE from Overlay A distribution: this app is **not** released through GitHub Releases / winget / Microsoft Store. There is **no `publishing/` folder, no version stamp, and no frozen anchors** (nothing correlates an update to an install). Distribution is a local copy to the shared drop folder `C:\GD\tc\SZA\_APP` via `build.ps1 publish` (self-contained single-file `win-x64`). Source in `src/` (flat); no `tests/`.
 - **Evidence ladder tops out at run-and-observe.** No automated tests, linter, or CI, so behaviour changes are proven only by running the app (`/verify`); see canon `TESTING_AND_QA.md` for the ladder.
 
