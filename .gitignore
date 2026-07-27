@@ -8,3 +8,12 @@ obj/
 
 # Scratch / throwaway artifacts and backups
 tmp/
+
+# Secrets and signing material - pre-empt the leak, never catch it afterwards.
+*.pfx
+*.snk
+*.jks
+*.keystore
+.env
+*token*
+*secret*

@@ -7,16 +7,16 @@ addresses.
 
 ## Features
 
-- **Device list** — a `DataGridView` backed by an in-memory `DataTable` (the source of truth),
+- **Device list** - a `DataGridView` backed by an in-memory `DataTable` (the source of truth),
   persisted to `ipnew.txt` (CSV). The schema is self-healing: legacy headers are migrated and
   missing columns are added on load.
-- **Online status** — a colored status indicator column; "Refresh Online" pings every device
+- **Online status** - a colored status indicator column; "Refresh Online" pings every device
   asynchronously and updates its state.
-- **Network scan** — "Add by IP" expands a configured range (`A.B.C.S-E`, e.g.
+- **Network scan** - "Add by IP" expands a configured range (`A.B.C.S-E`, e.g.
   `192.168.1.1-225`) and adds newly discovered devices.
-- **Sorting** — text columns sort via the data view; IP and MAC use natural numeric/normalized
+- **Sorting** - text columns sort via the data view; IP and MAC use natural numeric/normalized
   ordering.
-- **Settings** — an IP range stored in `%LocalAppData%\internal_IP_manager\settings.json`.
+- **Settings** - an IP range stored in `%LocalAppData%\internal_IP_manager\settings.json`.
 
 ## Requirements
 
@@ -68,7 +68,7 @@ feature.md                   Original feature spec (Russian)
 ## Data file
 
 `ipnew.txt` is a quoted CSV read from / written to the working directory at runtime. The app
-creates it if it is missing, so the file checked into the repo is sample/seed data — the
+creates it if it is missing, so the file checked into the repo is sample/seed data - the
 loader reconciles its header with the current schema, so it may legitimately differ from the
 in-code schema.
 
