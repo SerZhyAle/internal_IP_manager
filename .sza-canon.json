@@ -2,7 +2,7 @@
   "$comment": "The portfolio's internal case: no git remote, no tags, no CI, no site, no store. Distribution is a file copy to a local folder. Most checks are legitimately N/A - that is a shape, not a gap.",
 
   "canon": {
-    "version": "2026.09.03.3",
+    "version": "2026.09.06.1",
     "coreDigest": "sha256:cdf49be6d22723aaaed939965af4aea5568c4159f69fe61c49e2e7774d8b942a",
     "adoptedOn": "2026-08-18",
     "model": "reference",
