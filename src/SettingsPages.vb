@@ -109,8 +109,8 @@ Friend NotInheritable Class SettingsPages
         Dim rowHeight = Math.Max(m.Target, lineHeight + m.Gap)
 
         Dim longest = TextRenderer.MeasureText("000.000.000.000-000", textFont).Width
-        For Each field In _fields
-            Dim combo = TryCast(field, ComboBox)
+        For Each fieldControl In _fields
+            Dim combo = TryCast(fieldControl, ComboBox)
             If combo Is Nothing Then Continue For
             For Each choice In combo.Items
                 longest = Math.Max(longest, TextRenderer.MeasureText(choice.ToString(), textFont).Width + m.Glyph)
@@ -118,11 +118,11 @@ Friend NotInheritable Class SettingsPages
         Next
         Dim fieldWidth = Math.Max(longest + 2 * m.PadX, 7 * m.Target)
 
-        For Each field In _fields
-            field.Font = textFont
-            field.Width = fieldWidth
-            field.Margin = New Padding(0, 0, 0, 0)
-            Dim combo = TryCast(field, ComboBox)
+        For Each fieldControl In _fields
+            fieldControl.Font = textFont
+            fieldControl.Width = fieldWidth
+            fieldControl.Margin = New Padding(0, 0, 0, 0)
+            Dim combo = TryCast(fieldControl, ComboBox)
             If combo IsNot Nothing Then combo.ItemHeight = Math.Max(lineHeight, combo.ItemHeight)
         Next
         For Each heading In _headings

@@ -109,10 +109,10 @@ Friend NotInheritable Class HelpLayer
             .BorderStyle = BorderStyle.FixedSingle
         }
         Dim inner = card.ClientSize
-        Dim detailHeight = Math.Min(DetailHeight, inner.Height \ 2)
-        _body.SetBounds(0, 0, inner.Width, inner.Height - detailHeight)
+        Dim detailSize = Math.Min(DetailHeight, inner.Height \ 2)
+        _body.SetBounds(0, 0, inner.Width, inner.Height - detailSize)
         _body.AutoScroll = True
-        _detail.SetBounds(0, _body.Bottom, inner.Width, detailHeight)
+        _detail.SetBounds(0, _body.Bottom, inner.Width, detailSize)
         _detail.AutoSize = False
         _detail.UseMnemonic = False
         _detail.Padding = New Padding(TextMargin)

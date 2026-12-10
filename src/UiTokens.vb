@@ -133,8 +133,8 @@ Friend Module UiTokens
     End Function
 
     ''' <summary>The bold face of a text font, from the same cache, for headings and the selected rail row.</summary>
-    Friend Function Bold(textFont As Font) As Font
-        Using bolder As New Font(textFont, FontStyle.Bold)
+    Friend Function Bold(regularFont As Font) As Font
+        Using bolder As New Font(regularFont, FontStyle.Bold)
             Return TextFont(bolder, 1.0F)
         End Using
     End Function

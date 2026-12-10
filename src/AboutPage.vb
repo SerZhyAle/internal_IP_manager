@@ -138,9 +138,9 @@ Friend NotInheritable Class AboutPage
         Next
         _mark.Size = New Size(m.Glyph, m.Glyph)
         _title.Margin = New Padding(m.GlyphGap, 0, 0, 0)
-        For Each text In _texts
-            text.MaximumSize = New Size(textWidth, 0)
-            text.Margin = New Padding(0, 0, 0, m.Gap \ 2)
+        For Each textLine In _texts
+            textLine.MaximumSize = New Size(textWidth, 0)
+            textLine.Margin = New Padding(0, 0, 0, m.Gap \ 2)
         Next
         Dim lineHeight = TextRenderer.MeasureText("Ag", textFont).Height
         _licence.Size = New Size(textWidth, lineHeight * 6 + m.Gap)
@@ -221,8 +221,8 @@ Friend NotInheritable Class AboutPage
 
     Private Sub OnThemeChanged()
         If _metrics Is Nothing Then Return
-        For Each command In {_helpButton, _exportButton}
-            RenderCommandGlyph(command)
+        For Each commandButton In {_helpButton, _exportButton}
+            RenderCommandGlyph(commandButton)
         Next
     End Sub
 
