@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
 PackageIdentifier: SerZhyAle.InternalIPManager
-PackageVersion: "__VERSION__"
+PackageVersion: 26.1210.1019
 PackageLocale: en-US
 Publisher: SerZhyAle
 PublisherUrl: https://github.com/SerZhyAle
@@ -19,7 +19,7 @@ Description: >-
   Settings and the device list are stored per Windows user under %LocalAppData%\internal_IP_manager, with
   the optional router password protected via Windows DPAPI. Ships as a self-contained portable x64 executable
   with zero telemetry and no third-party tracking.
-ReleaseNotesUrl: https://github.com/SerZhyAle/internal_IP_manager/releases/latest
+ReleaseNotesUrl: https://github.com/SerZhyAle/internal_IP_manager/releases/tag/v26.1210.1019
 PrivacyUrl: https://serzhyale.github.io/internal_IP_manager/privacy.html
 InstallationNotes: "This build is unsigned, so Windows SmartScreen may show a warning on first launch. The device list and settings are stored under %LocalAppData%\\internal_IP_manager."
 Moniker: internal-ip-manager
