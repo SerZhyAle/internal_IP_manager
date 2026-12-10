@@ -9,6 +9,9 @@ obj/
 # Scratch / throwaway artifacts and backups
 tmp/
 
+# Harness runner state and agent scratch (leases, locks, queue logs)
+temp/
+
 # Secrets and signing material - pre-empt the leak, never catch it afterwards.
 *.pfx
 *.snk
@@ -16,4 +19,11 @@ tmp/
 *.keystore
 .env
 *token*
+# UI theme/color tokens source file, not a secret
+!src/UiTokens.vb
 *secret*
+
+# Local specification workspace and archive.
+/PLAN/
+/tasks/
+/tasks/archive/

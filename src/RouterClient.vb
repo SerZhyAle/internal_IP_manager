@@ -450,10 +450,32 @@ Friend NotInheritable Class RouterClient
         Return ""
     End Function
 
+    Private Const MaxResponseBytes As Long = 2 * 1024 * 1024
+
     Private Async Function PostFormAsync(path As String, fields As Dictionary(Of String, String)) As Task(Of String)
         Using content As New FormUrlEncodedContent(fields)
             Using resp = Await _http.PostAsync(_baseUrl & path, content)
-                Return Await resp.Content.ReadAsStringAsync()
+                Dim contentLength = resp.Content.Headers.ContentLength
+                If contentLength.HasValue AndAlso contentLength.Value > MaxResponseBytes Then
+                    Throw New IO.InvalidDataException($"Router response Content-Length ({contentLength.Value:N0} bytes) exceeds the {MaxResponseBytes:N0} byte limit.")
+                End If
+
+                Using stream = Await resp.Content.ReadAsStreamAsync()
+                    Using ms As New IO.MemoryStream()
+                        Dim buffer(8191) As Byte
+                        Dim totalRead As Long = 0
+                        While True
+                            Dim read = Await stream.ReadAsync(buffer, 0, buffer.Length)
+                            If read = 0 Then Exit While
+                            totalRead += read
+                            If totalRead > MaxResponseBytes Then
+                                Throw New IO.InvalidDataException($"Router response exceeded the {MaxResponseBytes:N0} byte limit.")
+                            End If
+                            ms.Write(buffer, 0, read)
+                        End While
+                        Return Text.Encoding.UTF8.GetString(ms.ToArray())
+                    End Using
+                End Using
             End Using
         End Using
     End Function

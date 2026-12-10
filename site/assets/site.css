@@ -1,0 +1,23 @@
+/* Page-layer extension for IP Manager (linked after byte-identical sza-kit.css). */
+
+.hdr-nav { display: inline-flex; align-items: center; gap: var(--ui-gap); flex-wrap: wrap; }
+.hdr-link { display: inline-flex; align-items: center; min-height: var(--ui-target); padding: 0 calc(8px * var(--ui-scale));
+  font-family: var(--font-heading); font-weight: 700; font-size: var(--ui-font); color: var(--text-2); border-radius: var(--ui-radius); }
+.hdr-link:hover { color: var(--text); background: var(--ctl-face-hover); }
+.brand-wrap { display: inline-flex; align-items: center; gap: .6rem; }
+.brand-mark { width: 28px; height: 28px; border-radius: 6px; display: block; }
+
+.code-block { margin: .65rem 0; padding: .8rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--card); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .92rem; overflow-x: auto; }
+.plain-list { display: grid; gap: .45rem; padding-left: 1.25rem; color: var(--text-2); font-size: .95rem; }
+.plain-list li { margin: 0; }
+.card h2, .card h3 { font-size: 1.08rem; font-weight: 700; margin-bottom: .45rem; }
+.card p, .card li { color: var(--text-2); font-size: .94rem; }
+.crumb { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-size: .88rem; color: var(--muted); margin: 1rem 0 .4rem; }
+.footer-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: center; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); margin-top: .75rem; }
+.spec-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.spec-table th, .spec-table td { padding: .65rem .85rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+.spec-table th { font-family: var(--font-heading); font-weight: 700; color: var(--text); background: var(--grp-head); }
+.spec-table td { color: var(--text-2); }
+.spec-table tr:last-child td { border-bottom: 0; }

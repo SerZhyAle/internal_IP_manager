@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (vYY.MMDD.HHmm, e.g. v26.1125.1500)'
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Validate release tag and monotonicity
+        id: ver
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:RELEASE_TAG
+          $stampRaw = & pwsh -NoProfile -File .\scripts\version-stamp.ps1 -Tag $tag -Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $stamp = ($stampRaw | Select-Object -Last 1) | ConvertFrom-Json
+
+          $assets = gh release view $tag --repo $env:GITHUB_REPOSITORY --json assets --jq '.assets[].name' 2>&1
+          if ($LASTEXITCODE -eq 0) {
+            if (@($assets | Where-Object { $_ -like 'internal_IP_manager-*.zip' }).Count -gt 0) {
+              throw "Release $tag already carries its ZIP - never rebuild a published tag. Cut a new tag."
+            }
+          } elseif (-not ("$assets" -match 'release not found')) {
+            throw "Could not query GitHub release ${tag}: $assets"
+          }
+          $global:LASTEXITCODE = 0
+
+          $tagCommit = (git rev-parse "refs/tags/$tag^{commit}").Trim()
+          $commit = (git rev-parse HEAD).Trim()
+          if ($tagCommit -ne $commit) { throw "Checked-out commit $commit does not match tag $tag ($tagCommit)." }
+          git fetch --no-tags "https://x-access-token:$env:GITHUB_TOKEN@github.com/$env:GITHUB_REPOSITORY.git" main:refs/remotes/origin/main
+          if ($LASTEXITCODE -ne 0) { throw "Could not fetch origin/main (exit $LASTEXITCODE)." }
+          git merge-base --is-ancestor $tagCommit origin/main
+          if ($LASTEXITCODE -ne 0) { throw "Tag $tag commit $tagCommit is not reachable from origin/main." }
+
+          "tag=$($stamp.Tag)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$($stamp.PackageVersion)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "file_version=$($stamp.FileVersion)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Fast static checks
+        run: |
+          pwsh -NoProfile -File .\build.ps1 check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build and verify portable win-x64 ZIP + SHA-256
+        run: |
+          pwsh -NoProfile -File .\build.ps1 package -Tag "${{ steps.ver.outputs.tag }}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: IP Manager ${{ steps.ver.outputs.version }}
+          generate_release_notes: true
+          overwrite_files: false
+          files: |
+            tmp/release/${{ steps.ver.outputs.version }}/internal_IP_manager-${{ steps.ver.outputs.version }}-win-x64.zip
+            tmp/release/${{ steps.ver.outputs.version }}/internal_IP_manager-${{ steps.ver.outputs.version }}-win-x64.zip.sha256

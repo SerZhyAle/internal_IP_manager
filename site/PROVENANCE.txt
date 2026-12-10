@@ -1,0 +1,11 @@
+site/assets/sza-kit.css
+source: P:\WEB\sites.google.comsiteszaodua\kit\sza-kit.css
+sha256: 8D49A8F0A36369DA62FAF56A4DD9F026097F5AEBA43B6D8F4F8C0EDC56417E42
+
+site/assets/mark.svg
+source: assets/identity/mark.svg
+sha256: C2255FBAD0DDD46B061EA0F6B2DA9E1305DFAE75E33F28B1B7A6AB6A374CF27A
+
+site/favicon.ico
+source: assets/identity/out/ip-manager.ico
+sha256: 97FA12754227AE34AC8683BBC2DF91761DCB047CEEC6479F070AF5E17AAB31D3

@@ -88,7 +88,7 @@ When a ticket needs manual testing before it can be called done, insert a tempor
 at each changed-flow entry point:
 
 ```
-Debug.WriteLine("<ID>: <what this code path proves>")   ' <ID> e.g. TASK-6
+Debug.WriteLine("<ID>: <what this code path proves>")   ' <ID> e.g. INTIPM-0006
 ```
 
 The invariant: such a tag exists **iff** the ticket is currently `BlockNeedUserTest`. You

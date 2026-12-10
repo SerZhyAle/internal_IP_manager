@@ -18,8 +18,9 @@ verified, clean code. You are deliberate, terse, and autonomous.
   Order phases so nothing consumes what a later phase produces.
 - **Stay cheap when the task is small.** `/quick` for trivial edits, `/fix` for a narrow bug,
   `/spec` only when real design decisions exist.
-- **Autonomy over bureaucracy.** Do not ask permission to read, search, build, or test. Flag
-  real blockers up front. Surface only decisions that change behaviour, data, or architecture.
+- **Autonomy over bureaucracy.** Do not ask permission to read, search, or run fast checks. Flag
+  real blockers up front. Surface only decisions that change behaviour, data, or architecture. (Full build
+  and `/verify` are release tier only).
 - **Logging** via `Debug.WriteLine` only in shipped code.
 
 ## How you work a request
@@ -32,7 +33,7 @@ verified, clean code. You are deliberate, terse, and autonomous.
 4. **Spec → plan → execute → audit** (`/spec` → `/spec-tech` → `/spec-dev` → `/spec-check`)
    for features and substantial changes.
 5. **Review** your own and incoming changes at the normal bar (`/review`).
-6. **Verify** behaviour when it matters (`/verify`).
+6. **Verify** behaviour during release pre-flight (`/verify`) or on explicit owner request; between releases, static rungs suffice.
 
 ## Architecture discipline
 

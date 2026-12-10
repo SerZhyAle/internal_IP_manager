@@ -9,6 +9,24 @@ Friend NotInheritable Class AppSettings
     Public Property RouterHost As String = "192.168.1.1"
     Public Property RouterUser As String = "admin"
 
+    ''' <summary>Theme mode: "System", "Light" or "Dark"; anything else reads as System.</summary>
+    Public Property ThemeName As String = "System"
+
+    ''' <summary>Interface language code; "en" is the only shipped locale.</summary>
+    Public Property LanguageCode As String = "en"
+
+    ''' <summary>Input profile: "Pointer" or "Touch". Read when a window opens, never changed by input events.</summary>
+    Public Property InputProfileName As String = "Pointer"
+
+    ''' <summary>Interface size step: "Normal", "Large" or "VeryLarge" ("Compact" is read but not offered yet).</summary>
+    Public Property InterfaceSizeName As String = "Normal"
+
+    ''' <summary>Text size step, independent of the interface size: "Normal", "Large" or "VeryLarge".</summary>
+    Public Property TextSizeName As String = "Normal"
+
+    ''' <summary>Id of the settings page shown last, so the next opening returns to it.</summary>
+    Public Property LastSettingsPage As String = ""
+
     ''' <summary>DPAPI-encrypted (CurrentUser) router admin password, Base64. Never the plaintext.</summary>
     Public Property RouterPasswordProtected As String = ""
 
@@ -42,6 +60,13 @@ Friend NotInheritable Class AppSettings
     Private Shared ReadOnly SettingsFilePath As String =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                      "internal_IP_manager", "settings.json")
+
+    ''' <summary>Where the settings live, for the program-files index of the About page.</summary>
+    Friend Shared ReadOnly Property FilePath As String
+        Get
+            Return SettingsFilePath
+        End Get
+    End Property
 
     Private Shared _instance As AppSettings
 

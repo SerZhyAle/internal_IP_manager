@@ -10,23 +10,32 @@ not a heavier one.
 Match the evidence to the kind of change. Climbing higher than necessary wastes time; climbing
 lower than necessary ships a bug.
 
+### Between releases: the 5-second line (canon TESTING_AND_QA §2)
+
+Between releases, **nothing above 5 seconds runs**. No full build, no full suite, and no check
+longer than 5 seconds (or with no recorded time) runs between releases, unless the owner
+specifically names that run. The ladder stops at 5 seconds:
+
 - **Doc / text only** → grep the file for the content you claim you wrote. If the words are
   there, the change is real.
-- **Script** → run it; it exits `0` (or produces the expected artifact). A script you wrote and
-  did not run is a guess.
-- **Config / build files** → the target build passes. Config that "looks right" but breaks the
-  build is the most common self-inflicted wound.
-- **Code** → the *narrowest meaningful* check:
-  - a compile / type-check for a pure symbol or signature change,
-  - a targeted test for changed logic,
-  - a full build or run only when packaging, resources, or end-to-end behaviour actually need
-    proof.
-  Do not run the whole suite to validate a one-line rename; do not claim a behaviour fix with
-  only a compile.
-- **User-visible behaviour** → run it and observe. Compiling is not behaving.
+- **Script** → run it; it exits `0` (or produces the expected artifact) in ≤ 5 s.
+- **Code & config (between releases)** → fast static checks only:
+  - reading the diff and verifying symbol usage,
+  - fast static script: `pwsh -File .\build.ps1 check` (verifies column constants, log hygiene, verification tags; completes in ~0.3 s).
+- **Behaviour changes between releases** → proven by reading the diff and static inspection;
+  the slow rung (build / run-and-observe) is skipped and recorded in the audit as a `RELEASE` item
+  naming the command the release will run ("not built, not tested until the release").
 
-The rule of thumb: **grep < run-script < compile < targeted test < full build < run-and-observe.**
-Pick the lowest rung that actually proves *this* change, and stop there.
+### Release tier (release pre-flight only, > 5 s)
+
+The full build and run-and-observe happen during release pre-flight before `build.ps1 publish`:
+
+- **Full build** → `pwsh -File .\build.ps1 rebuild` (or `dotnet build internal_IP_manager.sln`).
+- **User-visible behaviour** → `/verify --build` (run and observe end-to-end scenarios of released tickets).
+- **Shipping** → `pwsh -File .\build.ps1 publish -Configuration Release`.
+
+The rule of thumb: **grep < run-script < fast static check (`build.ps1 check`) | (5 s line) | compile < full build < run-and-observe.**
+Between releases, pick the lowest rung that proves the change below the 5-second line, and stop there.
 
 ## Record expected vs actual
 

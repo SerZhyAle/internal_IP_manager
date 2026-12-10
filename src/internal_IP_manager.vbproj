@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -6,6 +6,26 @@
     <StartupObject>Sub Main</StartupObject>
     <UseWindowsForms>true</UseWindowsForms>
     <MyType>WindowsForms</MyType>
+    <ApplicationIcon>..\assets\identity\out\ip-manager.ico</ApplicationIcon>
+    <Product>IP Manager</Product>
+    <AssemblyTitle>IP Manager</AssemblyTitle>
+    <Company>SerZhyAle</Company>
+    <Authors>Serhii Zhyhunenko</Authors>
+    <Copyright>Copyright (c) 2026 Serhii Zhyhunenko</Copyright>
+    <Description>Manage a list of internal network devices, track online status, scan IP ranges and sync TP-Link DHCP reservations.</Description>
+    <PackageProjectUrl>https://serzhyale.github.io/internal_IP_manager/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/SerZhyAle/internal_IP_manager</RepositoryUrl>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- Non-releasable local dev sentinels; release builds pin Version/InformationalVersion/FileVersion/AssemblyVersion via build.ps1 package -Tag -->
+    <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
+    <InformationalVersion Condition="'$(InformationalVersion)' == ''">$(Version)</InformationalVersion>
+    <FileVersion Condition="'$(FileVersion)' == ''">0.0.0.0</FileVersion>
+    <AssemblyVersion Condition="'$(AssemblyVersion)' == ''">$(FileVersion)</AssemblyVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(PublicPortablePackage)' == 'true'">
+    <DefineConstants Condition="'$(DefineConstants)' != ''">$(DefineConstants),</DefineConstants>
+    <DefineConstants>$(DefineConstants)PublicPortablePackage=True</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,6 +41,14 @@
       <DependentUpon>Application.myapp</DependentUpon>
     </Compile>
     <Compile Remove="My Project\Settings.Designer.vb" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="help-map.json" LogicalName="help-map.json" />
+    <EmbeddedResource Include="glyphs\*.svg" LogicalName="glyph.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(ApplicationIcon)" LogicalName="identity.window.ico" />
+    <EmbeddedResource Include="..\assets\identity\out\header.png" LogicalName="identity.header.png" />
+    <EmbeddedResource Include="..\LICENSE" LogicalName="LICENSE.txt" />
   </ItemGroup>
 
   <ItemGroup>

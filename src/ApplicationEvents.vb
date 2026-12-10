@@ -25,6 +25,25 @@ Namespace My
 
     Partial Friend Class MyApplication
 
+        ''' <summary>
+        ''' Per-monitor DPI, so a window keeps a whole layout when it is dragged between monitors of different scale
+        ''' (APP-SETTINGS rule 7). Sizes that code sets come from UiTokens and are resolved again on DpiChanged.
+        ''' </summary>
+        Private Sub MyApplication_ApplyApplicationDefaults(sender As Object, e As ApplyApplicationDefaultsEventArgs) Handles Me.ApplyApplicationDefaults
+            e.HighDpiMode = HighDpiMode.PerMonitorV2
+        End Sub
+
+        ''' <summary>
+        ''' The developer evidence run: with --capture the app renders its captures and report and exits without
+        ''' opening the main window; the exit code is 1 when a report line failed. Without the switch nothing changes.
+        ''' </summary>
+        Private Sub MyApplication_Startup(sender As Object, e As StartupEventArgs) Handles Me.Startup
+            Dim folder = UiCapture.RequestedFolder(e.CommandLine)
+            If folder Is Nothing Then Return
+            Environment.ExitCode = If(UiCapture.Run(folder) = 0, 0, 1)
+            e.Cancel = True
+        End Sub
+
     End Class
 End Namespace
 

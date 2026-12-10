@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0f0a">
+<title>Privacy Policy - IP Manager</title>
+<meta name="description" content="IP Manager collects zero telemetry, requires no account, stores device lists and DPAPI-protected settings locally, and touches the network only on explicit user actions.">
+<link rel="canonical" href="https://serzhyale.github.io/internal_IP_manager/privacy.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Privacy Policy - IP Manager">
+<meta property="og:description" content="IP Manager collects zero telemetry, stores data locally, and performs network actions only when requested by the user.">
+<meta property="og:url" content="https://serzhyale.github.io/internal_IP_manager/privacy.html">
+<meta property="og:image" content="https://serzhyale.github.io/internal_IP_manager/assets/mark.svg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Privacy Policy - IP Manager",
+  "url": "https://serzhyale.github.io/internal_IP_manager/privacy.html",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "IP Manager",
+    "url": "https://serzhyale.github.io/internal_IP_manager/"
+  }
+}
+</script>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/sza-kit.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <span class="brand-wrap">
+    <img class="brand-mark" src="assets/mark.svg" alt="" width="28" height="28">
+    <span class="brand">IP Manager<span class="dot">.</span></span>
+  </span>
+  <nav class="hdr-nav" aria-label="Navigation">
+    <a class="hdr-link" href="./">Home</a>
+    <a class="hdr-link" href="privacy.html">Privacy</a>
+    <a class="hdr-link" href="https://github.com/SerZhyAle/internal_IP_manager">GitHub</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <p class="crumb"><a href="./">IP Manager</a> / Privacy Policy</p>
+    <h1>Privacy Policy</h1>
+    <p class="lead">
+      IP Manager collects zero telemetry, includes no analytics or tracking SDKs, requires no account and opens no listening network port.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>What the App Accesses Locally</h2>
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Device list file (<code>%LocalAppData%\internal_IP_manager\ipnew.txt</code>, or an existing <code>ipnew.txt</code> beside the executable or in the launch folder for private drops)</td>
+            <td>Stores your local CSV device inventory. Read on startup and written only when you click Save or confirm Save on close.</td>
+          </tr>
+          <tr>
+            <td>Settings file (<code>%LocalAppData%\internal_IP_manager\settings.json</code>)</td>
+            <td>Stores appearance preferences, scan range and router settings per Windows user. The optional router password is encrypted with Windows DPAPI (<code>CurrentUser</code> scope) at rest.</td>
+          </tr>
+          <tr>
+            <td>Packaged runtime files (by default under <code>%TEMP%\.net</code>)</td>
+            <td>The .NET runtime extracts its bundled native files here so the public package can run from a single executable.</td>
+          </tr>
+          <tr>
+            <td>Local ARP cache lookup (<code>arp.exe -a &lt;ip&gt;</code>, no shell)</td>
+            <td>Reads MAC addresses already known to Windows for hosts that answered a ping during Refresh Online or Add by IP.</td>
+          </tr>
+          <tr>
+            <td>Windows theme preference (<code>HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize</code>, read-only)</td>
+            <td>Follows your Light/Dark system theme when System theme mode is selected.</td>
+          </tr>
+          <tr>
+            <td>Diagnostic export ZIP (user-selected path)</td>
+            <td>Created only when you click Settings &gt; About &gt; Export diagnostics. Contains counts, app/OS versions and set/unset flags with IP, MAC, email, Windows user and machine names redacted. Never includes your device list, router address, login or password, and is never uploaded.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>When the Network Is Used</h2>
+    <p>Every network operation is off by default and runs only when you explicitly click its toolbar command:</p>
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>Trigger</th>
+            <th>What Leaves Your Machine</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ICMP echo (ping)</td>
+            <td>Refresh Online or Add by IP</td>
+            <td>ICMP echo requests to the IP addresses in your table or the scan range you typed in Settings (1 second timeout, max 20 concurrent).</td>
+          </tr>
+          <tr>
+            <td>Reverse DNS lookup</td>
+            <td>Refresh Online or Add by IP (replying hosts only)</td>
+            <td>Reverse lookup queries for replying IP addresses sent to your system-configured DNS resolver.</td>
+          </tr>
+          <tr>
+            <td>TP-Link router web client</td>
+            <td>Sync Router (only when router address and password are set)</td>
+            <td>HTTP(S) POST requests to the router address you configured in Settings (default <code>http://192.168.1.1</code>) to read DHCP leases/reservations and push missing reservations. Note: plain <code>http://</code> fetches handshake keys over cleartext LAN; using <code>https://</code> applies normal TLS certificate validation.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Third-Party Code &amp; This Website</h2>
+    <ul class="plain-list">
+      <li><strong>No telemetry or ad SDKs:</strong> IP Manager has zero third-party NuGet dependencies. Packaged releases include the MIT-licensed .NET 8 Desktop Runtime and Apache-2.0 Material Icons SVGs documented in <code>THIRD-PARTY-NOTICES.txt</code>.</li>
+      <li><strong>Static documentation site:</strong> this website serves static HTML and CSS only. It sets no cookies, loads no third-party scripts or fonts and runs no analytics.</li>
+      <li><strong>Contact:</strong> questions or privacy reports can be sent to <a href="mailto:sza@ukr.net">sza@ukr.net</a> or opened at <a href="https://github.com/SerZhyAle/internal_IP_manager/issues">GitHub Issues</a>.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>&copy; 2026 Serhii Zhyhunenko &middot; MIT License</span>
+      <span class="footer-links">
+        <a href="./">Home</a>
+        <a href="https://github.com/SerZhyAle/internal_IP_manager">Source on GitHub</a>
+        <a href="mailto:sza@ukr.net">sza@ukr.net</a>
+      </span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

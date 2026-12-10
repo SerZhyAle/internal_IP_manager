@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0f0a">
+<title>IP Manager - Local Network Device List for Windows</title>
+<meta name="description" content="IP Manager is a portable Windows desktop tool for keeping a CSV list of local network devices, checking online status, scanning IP ranges and syncing TP-Link DHCP reservations.">
+<link rel="canonical" href="https://serzhyale.github.io/internal_IP_manager/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="IP Manager - Local Network Device List for Windows">
+<meta property="og:description" content="Portable Windows desktop utility for local network device inventories, ping checks, IP range scans and TP-Link DHCP sync. Zero telemetry.">
+<meta property="og:url" content="https://serzhyale.github.io/internal_IP_manager/">
+<meta property="og:image" content="https://serzhyale.github.io/internal_IP_manager/assets/mark.svg">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "IP Manager",
+  "operatingSystem": "Windows 10, Windows 11",
+  "applicationCategory": "UtilitiesApplication",
+  "license": "https://opensource.org/licenses/MIT",
+  "url": "https://serzhyale.github.io/internal_IP_manager/",
+  "author": {
+    "@type": "Person",
+    "name": "Serhii Zhyhunenko",
+    "url": "https://sza.od.ua"
+  }
+}
+</script>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/sza-kit.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <span class="brand-wrap">
+    <img class="brand-mark" src="assets/mark.svg" alt="" width="28" height="28">
+    <span class="brand">IP Manager<span class="dot">.</span></span>
+  </span>
+  <nav class="hdr-nav" aria-label="Navigation">
+    <a class="hdr-link" href="./">Home</a>
+    <a class="hdr-link" href="#install">Install</a>
+    <a class="hdr-link" href="#data">Data &amp; Migration</a>
+    <a class="hdr-link" href="privacy.html">Privacy</a>
+    <a class="hdr-link" href="https://github.com/SerZhyAle/internal_IP_manager">GitHub</a>
+  </nav>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h1>IP Manager</h1>
+    <p class="lead">
+      A single-window Windows desktop utility for maintaining your list of local network devices:
+      CSV storage, asynchronous ping checks, IPv4 range scanning, ARP/hostname resolution and TP-Link DHCP reservation sync.
+    </p>
+    <p>
+      Self-contained Windows x64 portable executable, MIT licensed, zero telemetry and no administrator elevation required.
+    </p>
+  </section>
+
+  <section class="section" id="install">
+    <h2>Install on Windows (x64)</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>Install with WinGet</h3>
+        <p>Install or update directly from Windows Package Manager using the frozen package identifier:</p>
+        <pre class="code-block"><code>winget install --id SerZhyAle.InternalIPManager --exact</code></pre>
+        <p>WinGet installs <code>internal_IP_manager.exe</code> as a portable package for your user account and exposes the <code>internal_IP_manager</code> command.</p>
+      </article>
+      <article class="card">
+        <h3>Download Portable ZIP</h3>
+        <p>Download the self-contained Windows x64 ZIP and its matching <code>.sha256</code> sidecar from GitHub Releases:</p>
+        <p><a href="https://github.com/SerZhyAle/internal_IP_manager/releases/latest">Latest GitHub Release</a></p>
+        <p>Extract <code>internal_IP_manager.exe</code>, <code>LICENSE</code> and <code>THIRD-PARTY-NOTICES.txt</code> to any writable folder and run the executable directly.</p>
+      </article>
+      <article class="card">
+        <h3>First Launch &amp; SmartScreen</h3>
+        <p>
+          Public builds are unsigned. On first launch, Windows SmartScreen may ask for confirmation before running an unrecognized publisher.
+          Verify the ZIP hash against the published <code>.sha256</code> file before running.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <h2>What It Does</h2>
+    <ul class="plain-list">
+      <li><strong>Device table:</strong> edits a quoted CSV device list with self-healing column migration and save-on-close prompts.</li>
+      <li><strong>Refresh Online:</strong> pings all IPv4/IPv6 rows concurrently and fills empty hostnames and MAC addresses for replying hosts.</li>
+      <li><strong>Add by IP:</strong> scans a configured <code>A.B.C.S-E</code> range and appends newly discovered hosts.</li>
+      <li><strong>Natural sorting:</strong> sorts IPv4 numerically and MAC addresses normalized, plus text sorting for other columns.</li>
+      <li><strong>Sync Router:</strong> reads DHCP leases and reservations from a configured TP-Link router and pushes missing reservations without deleting existing entries.</li>
+      <li><strong>Theme, sizing &amp; help:</strong> System/Light/Dark themes (honouring Windows High Contrast), adjustable interface and text sizing, F1 native help and a local redacted diagnostic ZIP export.</li>
+    </ul>
+  </section>
+
+  <section class="section" id="data">
+    <h2>Data Storage &amp; Migrating a Private Drop</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>Public &amp; WinGet Packages</h3>
+        <p>
+          Public builds keep both your device list and settings under your Windows user profile so launching from any working directory sees the same data:
+        </p>
+        <ul class="plain-list">
+          <li>Device list: <code>%LocalAppData%\internal_IP_manager\ipnew.txt</code></li>
+          <li>Settings: <code>%LocalAppData%\internal_IP_manager\settings.json</code> (router password encrypted with Windows DPAPI, CurrentUser scope)</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Migrating an Existing Private Copy</h3>
+        <p>
+          To carry your private copy's list into a public package, copy your old <code>ipnew.txt</code>
+          before saving a list in the public build. If the destination already has a list, the copy stops and preserves it.
+        </p>
+        <pre class="code-block"><code>New-Item -ItemType Directory -Path "$env:LOCALAPPDATA\internal_IP_manager" -Force
+[System.IO.File]::Copy("C:\path\to\old\ipnew.txt", "$env:LOCALAPPDATA\internal_IP_manager\ipnew.txt", $false)</code></pre>
+        <p>Existing private drops that still keep <code>ipnew.txt</code> right beside <code>internal_IP_manager.exe</code> continue reading and saving that file automatically.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>&copy; 2026 Serhii Zhyhunenko &middot; MIT License</span>
+      <span class="footer-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/SerZhyAle/internal_IP_manager">Source on GitHub</a>
+        <a href="https://github.com/SerZhyAle/internal_IP_manager/issues">Issues</a>
+        <a href="mailto:sza@ukr.net">sza@ukr.net</a>
+      </span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

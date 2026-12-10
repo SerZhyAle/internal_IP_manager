@@ -1,38 +1,65 @@
 {
-  "$comment": "The portfolio's internal case: no git remote, no tags, no CI, no site, no store. Distribution is a file copy to a local folder. Most checks are legitimately N/A - that is a shape, not a gap.",
+  "schemaVersion": "1.0",
+  "$comment": "Overlay A Windows desktop tool. Public since the first release v26.1210.1019 (INTIPM-0023 Phase 4): portable win-x64 ZIP on GitHub Releases and WinGet (SerZhyAle.InternalIPManager), documentation and privacy on GitHub Pages from site/. The legacy private drop (build.ps1 publish) stays supported and is not a channel.",
 
   "canon": {
-    "version": "2026.09.06.1",
-    "coreDigest": "sha256:cdf49be6d22723aaaed939965af4aea5568c4159f69fe61c49e2e7774d8b942a",
+    "version": "2026.12.06.1",
+    "coreDigest": "sha256:e109aefa6c50698260a60ed30dbea6cb8059b429f85ecc1e9e2abee6c9841c28",
+    "docDigests": {
+      "AI_USAGE.md": "sha256:a09886ebe6a8af8b78635f46b12cecb193d2ce30cac59f0409f69d4f9f806b52",
+      "AUTHOR.md": "sha256:14b492631f6bd3e5b7ec28dbeb637cfc19f2cd7b7b1a49e9145bf2f368a0ef1b",
+      "CHANNEL_MATRIX.md": "sha256:8576ada3c55b5c8764d943b440dc013907a61ada0bef711670f452e0205e04ec",
+      "CONTRACTS.md": "sha256:2a1ed54016fa9218c58f2575cf8f6c27c6f26709960a3430f55b2c7091c3bb74",
+      "DEVELOPMENT.md": "sha256:111daf92210e9dbd0fccec77ebb9a68aa1e44e5923cdb2711336726e2ca79bd1",
+      "DOCUMENTATION_CONCEPT.md": "sha256:2a763139a76703d3fff2c52238a6d247ecc32fbb66c7b31836c9ef73ecdba573",
+      "GITHUB_INTERACTION.md": "sha256:67b5206633e5d78463f6b7f88fe72c891aadf435415199cf9713afe27ac9374a",
+      "INVARIANTS.md": "sha256:66fecca7d1f0f39b430ad5207c4d107cebd2c037874eb741e13ea6b353d94d36",
+      "LOCALIZATION.md": "sha256:ea3f9b26765167d040a8a2ec8813dab0719a2bfa3d8e9d357f7cb7405e32edd3",
+      "NEW_PROJECT_CHECKLIST.md": "sha256:3520acea2861a6bd36fdae20fcf6c9bf4e3a42c9cbd40f7de1027da7d3e61ec2",
+      "PLATFORM_OVERLAYS.md": "sha256:4bff5bfdf55a45297ce4f7a52b7f17a8f547d75afea20cfc73d1a4f4edbbc149",
+      "PROMOTION.md": "sha256:9ccbbfeda1fb01b038eeb7d116821b6b78df7d1de2d305df988b787a4c54193e",
+      "RELEASE_AND_DISTRIBUTION.md": "sha256:df06a32451d5c1d9fd5822d0c7ced7a9d6feafe771f6ba5c536a46b1f1b51a32",
+      "REPOSITORY_LAYOUT.md": "sha256:74f8cb52ba2a32a3f977b9dfe2b4ddff1f8ae3670d40e7955f5a86c8eab7c269",
+      "SECURITY_AND_PRIVACY.md": "sha256:7b39c6190d9dd4692e2b7d3af67a62fc48bdb0fd7d0539c73e634e915db02d19",
+      "SITE_CONFIGURATION.md": "sha256:f576e1fdcc5715b70116c8fe2f032dcc1ea532fe40dbc10d2c9c37cdea793928",
+      "SUPPORT_AND_FEEDBACK.md": "sha256:8b76dab88374ac82c46307b873e793cdd2e5dcda5d9660c5e983003b2bd9f9ea",
+      "TESTING_AND_QA.md": "sha256:96102b47d378ad3b9eb80911164ecd58643034334efc9f5caf91a2c23b158f28",
+      "UI_UX.md": "sha256:8bf964c001f50b8b5cb29f13194d354e5c1e55392963f95cbf0a43de497e13d8",
+      "WINDOWS_PACKAGING.md": "sha256:1acaf9886a3bd232b201f1ae91340351f538b65b6405859aa225a624ab1963d9"
+    },
     "adoptedOn": "2026-08-18",
+    "reconciledOn": "2026-12-06",
     "model": "reference",
     "contribRecord": "contrib/internal_ip_manager.md"
   },
 
-  "role": "internal",
+  "role": "product",
 
   "overlay": ["A"],
   "shapes": [],
   "editions": [],
 
   "versionShape": {
-    "tagRegex": null,
+    "tagRegex": "^v\\d{2}\\.\\d{4}\\.\\d{4}$",
     "editionTagPrefixes": []
   },
 
   "ledgerShape": 1,
   "ledgerFile": null,
 
-  "channels": [],
+  "docRegistryShape": 1,
+  "docRegistryFile": "docs/DOCUMENT_REGISTRY.jsonl",
+
+  "channels": ["github", "winget"],
 
   "site": {
-    "kind": "none",
-    "root": null,
-    "pages": []
+    "kind": "product",
+    "root": "site",
+    "pages": ["index.html", "privacy.html"]
   },
 
   "privacy": {
-    "page": null,
+    "page": "site/privacy.html",
     "carveOut": "zero-data",
     "sensitiveAccess": false
   },

@@ -15,7 +15,7 @@ no less.
 
 ## Stack
 
-- Source root: `.`. Build: `dotnet build internal_IP_manager.sln`. Test: `n/a (no automated tests)`. Logging: `Debug.WriteLine`.
+- Source root: `.`. Fast check (between releases): `pwsh -File .\build.ps1 check`. Release build: `dotnet build internal_IP_manager.sln` (release tier only). Test: `n/a (no automated tests)`. Logging: `Debug.WriteLine`.
 - Architecture: `Form1 code-behind -> in-memory DataTable (source of truth, bound to DataGridView1) + helpers (Col, AppSettings, network utils); effectively single-layer` - respect the dependency direction strictly; never import an
   inner layer's dependencies into an outer one, or vice versa per your rule.
 
@@ -48,7 +48,7 @@ no less.
 1. Locate symbols via grep/code index **before** reading whole trees. Never guess a path.
 2. Check the existing feature set before implementing - avoid duplication.
 3. Understand the current (AS-IS) state before writing code.
-4. Implement in small, verifiable steps; build after each non-trivial step.
+4. Implement in small, verifiable steps; verify after each non-trivial step using fast static checks (grep / `build.ps1 check`; no full build between releases).
 5. When executing a tactical-spec step, scope strictly to its prompt: no surrounding
    refactor, no unrelated import cleanup, no name not stated in the prompt.
 
@@ -56,4 +56,4 @@ no less.
 
 - Files modified and the exact changes.
 - The reason for any non-obvious design decision.
-- Post-change checks run (build/test) and their result as `expected | actual`.
+- Post-change checks run (fast check/grep) and their result as `expected | actual`.

@@ -1,0 +1,23 @@
+{
+  "schema": "1",
+  "packages": [
+    {
+      "id": "app",
+      "title": "IP Manager"
+    }
+  ],
+  "channels": [
+    {
+      "key": "github",
+      "channel": "github",
+      "package": "app",
+      "repo": "SerZhyAle/internal_IP_manager"
+    },
+    {
+      "key": "winget",
+      "channel": "winget",
+      "package": "app",
+      "id": "SerZhyAle.InternalIPManager"
+    }
+  ]
+}

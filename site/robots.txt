@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://serzhyale.github.io/internal_IP_manager/sitemap.xml

@@ -1,0 +1,27 @@
+{
+  "$comment": "Project profile for the canon-shipped harness (tools/harness in the sza plugin), written 2026-10-29 when the project joined the task-flow ledger (owner order: every project in the ledger, worked by the portfolio runner). Only what differs from the canon defaults is here. Ticket files are tasks/<id>_<slug>.md; a file written there without a ledger row is registered by the portfolio queue sync (TASK-FLOW rule 65).",
+  "version": "1",
+  "projectName": "internal_IP_manager",
+  "envPrefix": "SZA",
+  "paths": {
+    "specsDir": "tasks",
+    "specArchiveDir": "tasks/archive",
+    "journal": "tasks/spec-catalog.jsonl",
+    "journalArchive": "tasks/spec-catalog-archive.jsonl",
+    "burnedIds": "tasks/spec-catalog-burned-ids.jsonl",
+    "releaseQueue": "tasks/RELEASE_QUEUE.md",
+    "releaseReady": "tasks/RELEASE_READY.md",
+    "releaseQueueDone": "tasks/RELEASE_DONE.md"
+  },
+  "grammar": {
+    "ticketIdPattern": "^INTIPM-\\d{4}$",
+    "specFilePattern": "^tasks/(archive/)?(?:INTIPM-\\d{4}|TASK-\\d{4})_(?!spec_)",
+    "specFileTemplate": "tasks/{0}_{1}.md",
+    "legacyTicketIdPatterns": [
+      "^TASK-\\d{4}$"
+    ]
+  },
+  "probes": {
+    "enabled": false
+  }
+}

@@ -6,12 +6,14 @@ Imports System.Diagnostics
 
 Public Class Form1
     Private dataTable As New DataTable()
-    Private filePath As String = "ipnew.txt"
+    Private ReadOnly filePath As String = DeviceListStore.ResolvePath()
     Private isDataModified As Boolean = False
     Private _sortColumn As String = ""
     Private _sortAscending As Boolean = True
 
     Private WithEvents tsbSyncRouter As ToolStripButton
+    Private _commandRow As CommandRow
+    Private _gridBaseFont As Font
 
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         LoadCsvFile()
@@ -26,41 +28,96 @@ Public Class Form1
             .ToolTipText = "Read DHCP from the router and push reservations"
         }
         toolStripMain.Items.Add(tsbSyncRouter)
+        tsbSave.ToolTipText = "Write the list to ipnew.txt (Ctrl+S)"
+        DataGridView1.Dock = DockStyle.Fill
+        _gridBaseFont = DataGridView1.Font
+        Theme.Start()
+        _commandRow = New CommandRow(Me, toolStripMain, "main")
+        Theme.Attach(Me)
+        ApplyAppearance()
     End Sub
+
+    ''' <summary>Applies the saved size choices: the command row resolves its own tokens, the table takes the text size.</summary>
+    Friend Sub ApplyAppearance()
+        DataGridView1.Font = UiTokens.TextFont(_gridBaseFont, UiTokens.ForWindow(DeviceDpi).FontScale)
+        _commandRow.Reapply()
+    End Sub
+
+    ''' <summary>Ctrl+S runs the Save command through its button, so the key and the click share one path.</summary>
+    Protected Overrides Function ProcessCmdKey(ByRef msg As Message, keyData As Keys) As Boolean
+        If keyData = (Keys.Control Or Keys.S) AndAlso tsbSave.Enabled Then
+            tsbSave.PerformClick()
+            Return True
+        End If
+        Return MyBase.ProcessCmdKey(msg, keyData)
+    End Function
 
     Private Sub LoadCsvFile()
         dataTable.Clear()
         dataTable.Columns.Clear()
 
+        Const MaxCsvFileBytes As Long = 10 * 1024 * 1024
+
         Try
-            Dim lines = IO.File.ReadAllLines(filePath)
-            If lines.Length > 0 Then
-                ' Parse headers
-                Dim headers = ParseCsvLine(lines(0))
-                For Each header In headers
-                    dataTable.Columns.Add(header, GetType(String))
-                Next
+            If IO.File.Exists(filePath) Then
+                Dim fileInfo As New IO.FileInfo(filePath)
+                If fileInfo.Length > MaxCsvFileBytes Then
+                    UserMessages.ShowError(Me, "Device list", "The device list file is too large to open.",
+                                           $"ipnew.txt is {fileInfo.Length:N0} bytes (limit is {MaxCsvFileBytes:N0} bytes). Trim or replace the file and restart the app.")
+                    Return
+                End If
 
-                ' Parse rows
-                For i = 1 To lines.Length - 1
-                    Dim fields = ParseCsvLine(lines(i))
-                    If fields.Length = headers.Length Then
-                        dataTable.Rows.Add(fields)
-                    Else
-                        Debug.WriteLine($"Skipped row {i + 1}: incorrect number of fields ({fields.Length} instead of {headers.Length})")
-                    End If
-                Next
-
-                ' Safety: add Status column if missing (legacy file)
-                If Not dataTable.Columns.Contains(Col.Status) Then
-                    dataTable.Columns.Add(Col.Status, GetType(String))
-                    For Each row As DataRow In dataTable.Rows
-                        row(Col.Status) = "NeverFound"
+                Dim lines = IO.File.ReadAllLines(filePath)
+                If lines.Length > 0 Then
+                    ' Parse headers
+                    Dim headers = ParseCsvLine(lines(0))
+                    For Each header In headers
+                        dataTable.Columns.Add(header, GetType(String))
                     Next
+
+                    ' Parse rows
+                    Dim malformedRows As New List(Of Integer)
+                    For i = 1 To lines.Length - 1
+                        Dim fields = ParseCsvLine(lines(i))
+                        If fields.Length = headers.Length Then
+                            dataTable.Rows.Add(fields)
+                        Else
+                            malformedRows.Add(i + 1)
+                            Dim normalized(headers.Length - 1) As String
+                            If fields.Length < headers.Length Then
+                                Array.Copy(fields, normalized, fields.Length)
+                                For j = fields.Length To headers.Length - 1
+                                    normalized(j) = ""
+                                Next
+                            Else
+                                Array.Copy(fields, normalized, headers.Length - 1)
+                                normalized(headers.Length - 1) = String.Join(",", fields.Skip(headers.Length - 1))
+                            End If
+                            dataTable.Rows.Add(normalized)
+                            Debug.WriteLine($"Preserved malformed row {i + 1}: {fields.Length} fields instead of {headers.Length}")
+                        End If
+                    Next
+
+                    If malformedRows.Count > 0 Then
+                        MessageBox.Show(Me,
+                                        $"Loaded {malformedRows.Count} malformed row(s) (lines: {String.Join(", ", malformedRows)}) with adjusted fields to prevent data loss.",
+                                        "Device list",
+                                        MessageBoxButtons.OK,
+                                        MessageBoxIcon.Warning)
+                    End If
+
+                    ' Safety: add Status column if missing (legacy file)
+                    If Not dataTable.Columns.Contains(Col.Status) Then
+                        dataTable.Columns.Add(Col.Status, GetType(String))
+                        For Each row As DataRow In dataTable.Rows
+                            row(Col.Status) = "NeverFound"
+                        Next
+                    End If
                 End If
             End If
         Catch ex As Exception
-            MessageBox.Show($"File read error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            UserMessages.ShowError(Me, "Device list", "Couldn't read the device list.",
+                                   "Close any program that has ipnew.txt open and restart the app.", ex)
         End Try
 
         MigrateColumnName("IP", Col.IP4)
@@ -88,21 +145,41 @@ Public Class Form1
     End Sub
 
     Private Function ParseCsvLine(line As String) As String()
-        ' Split line into fields, handling quoted values
+        ' Split line into fields, handling RFC 4180 quoted values and escaped "" quotes
         Dim fields As New List(Of String)
-        Dim pattern = """([^""]*)""|([^,]+)|(?<=^|,)(?=,|$)"
-        Dim matches = Regex.Matches(line, pattern)
+        If line Is Nothing Then Return fields.ToArray()
 
-        For Each match As Match In matches
-            If match.Groups(1).Success Then
-                fields.Add(match.Groups(1).Value)
-            ElseIf match.Groups(2).Success Then
-                fields.Add(match.Groups(2).Value)
+        Dim current As New Text.StringBuilder()
+        Dim inQuotes As Boolean = False
+        Dim i As Integer = 0
+
+        While i < line.Length
+            Dim ch As Char = line(i)
+            If inQuotes Then
+                If ch = """"c Then
+                    If i + 1 < line.Length AndAlso line(i + 1) = """"c Then
+                        current.Append(""""c)
+                        i += 1
+                    Else
+                        inQuotes = False
+                    End If
+                Else
+                    current.Append(ch)
+                End If
             Else
-                fields.Add("")
+                If ch = """"c AndAlso current.Length = 0 Then
+                    inQuotes = True
+                ElseIf ch = ","c Then
+                    fields.Add(current.ToString())
+                    current.Clear()
+                Else
+                    current.Append(ch)
+                End If
             End If
-        Next
+            i += 1
+        End While
 
+        fields.Add(current.ToString())
         Return fields.ToArray()
     End Function
 
@@ -157,14 +234,16 @@ Public Class Form1
     Private Sub SaveCsvFile()
         Try
             Dim sb As New Text.StringBuilder()
-            sb.AppendLine(String.Join(",", dataTable.Columns.Cast(Of DataColumn).Select(Function(c) $"""{c.ColumnName}""")))
+            sb.AppendLine(String.Join(",", dataTable.Columns.Cast(Of DataColumn).Select(Function(c) $"""{c.ColumnName.Replace("""", """""")}""")))
             For Each row As DataRow In dataTable.Rows
-                sb.AppendLine(String.Join(",", row.ItemArray.Select(Function(item) $"""{item?.ToString()}""")))
+                sb.AppendLine(String.Join(",", row.ItemArray.Select(Function(item) $"""{If(item?.ToString(), "").Replace("""", """""")}""")))
             Next
+            DeviceListStore.EnsureParentDirectory(filePath)
             IO.File.WriteAllText(filePath, sb.ToString())
             isDataModified = False
         Catch ex As Exception
-            MessageBox.Show($"File write error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            UserMessages.ShowError(Me, "Device list", "Couldn't save the device list.",
+                                   "Make sure ipnew.txt isn't open elsewhere and its folder is writable, then save again.", ex)
         End Try
     End Sub
 
@@ -200,11 +279,11 @@ Public Class Form1
     Private Function GetStatusColor(status As String) As Color
         Select Case status?.Trim().ToLower()
             Case "online"
-                Return ColorTranslator.FromHtml("#28A745")
+                Return Palette.StateOk
             Case "offline"
-                Return ColorTranslator.FromHtml("#6C757D")
+                Return Palette.Neutral
             Case Else
-                Return Color.White
+                Return Palette.Window
         End Select
     End Function
 
@@ -225,17 +304,20 @@ Public Class Form1
         If DataGridView1.Columns.Contains("colDhcp") AndAlso e.ColumnIndex = DataGridView1.Columns("colDhcp").Index Then
             Dim glyph As String
             Dim clr As Color
+            Dim fore As Color = e.CellStyle.ForeColor
             ' Non-colour cue (text) in addition to colour, for accessibility.
             Select Case rowView(Col.Dhcp)?.ToString()
                 Case "Reserved"
-                    glyph = "R" : clr = ColorTranslator.FromHtml("#0D6EFD")
+                    glyph = "R" : clr = Palette.Accent : fore = Palette.PlateText
                 Case "Lease"
-                    glyph = "L" : clr = ColorTranslator.FromHtml("#FFC107")
+                    glyph = "L" : clr = Palette.StateWarning : fore = Palette.PlateText
                 Case Else
-                    glyph = "" : clr = Color.White
+                    glyph = "" : clr = Palette.Window
             End Select
             e.CellStyle.BackColor = clr
             e.CellStyle.SelectionBackColor = clr
+            e.CellStyle.ForeColor = fore
+            e.CellStyle.SelectionForeColor = fore
             e.Value = glyph
             e.FormattingApplied = True
             Return
@@ -267,11 +349,12 @@ Public Class Form1
         DataGridView1.EndEdit()
         BindingContext(dataTable).EndCurrentEdit()
         tsbRefreshOnline.Enabled = False
-        tsbRefreshOnline.Text = "Checking..."
+        tsbRefreshOnline.Text = CommandRow.RefreshBusyText
         Try
             Await RefreshOnlineStatusAsync()
         Catch ex As Exception
-            MessageBox.Show($"Error refreshing online status: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            UserMessages.ShowError(Me, "Refresh Online", "Couldn't finish checking the devices.",
+                                   "Check the network connection and try again.", ex)
         Finally
             tsbRefreshOnline.Enabled = True
             tsbRefreshOnline.Text = "Refresh Online"
@@ -317,8 +400,9 @@ Public Class Form1
 
                                       If status = "Online" Then
                                           Dim mac = Await GetMacFromArpAsync(ip)
-                                          If Not String.IsNullOrEmpty(mac) Then
-                                              Me.BeginInvoke(Sub() SetDeviceStatus(ip, status, mac:=mac))
+                                          Dim hostname = Await ResolveHostnameAsync(ip)
+                                          If Not String.IsNullOrEmpty(mac) OrElse Not String.IsNullOrEmpty(hostname) Then
+                                              Me.BeginInvoke(Sub() SetDeviceStatus(ip, status, hostname:=hostname, mac:=mac))
                                           End If
                                       End If
                                   End Function).ToList()
@@ -341,17 +425,21 @@ Public Class Form1
     ' ── TASK-3: Settings ───────────────────────────────────────────────────────
 
     Private Sub tsbSettings_Click(sender As Object, e As EventArgs) Handles tsbSettings.Click
+        Dim settings = AppSettings.Instance
         Using dlg As New FormSettings()
-            dlg.IpRange = AppSettings.Instance.IpRange
-            dlg.RouterHost = AppSettings.Instance.RouterHost
-            dlg.RouterUser = AppSettings.Instance.RouterUser
-            dlg.RouterPassword = AppSettings.Instance.GetRouterPassword()
-            If dlg.ShowDialog(Me) = DialogResult.OK Then
-                AppSettings.Instance.IpRange = dlg.IpRange
-                AppSettings.Instance.RouterHost = dlg.RouterHost
-                AppSettings.Instance.RouterUser = dlg.RouterUser
-                AppSettings.Instance.SetRouterPassword(dlg.RouterPassword)
-                AppSettings.Instance.Save()
+            dlg.LoadFrom(settings)
+            dlg.Facts.DeviceCount = dataTable.Rows.Count
+            dlg.Facts.ColumnCount = dataTable.Columns.Count
+            dlg.Facts.DpiScale = DeviceDpi / 96.0F
+            dlg.DeviceListPath = IO.Path.GetFullPath(filePath)
+            Dim accepted = (dlg.ShowDialog(Me) = DialogResult.OK)
+            ' The page shown last is window state, not a setting value: kept in memory either way, saved with OK.
+            settings.LastSettingsPage = dlg.LastPage
+            If accepted Then
+                dlg.CommitTo(settings)
+                settings.Save()
+                Theme.SetMode(Theme.ModeOf(settings.ThemeName))
+                ApplyAppearance()
             End If
         End Using
     End Sub
@@ -401,7 +489,8 @@ Public Class Form1
                 $"Skipped (no MAC): {summary.SkippedNoMac}",
                 "Sync Router", MessageBoxButtons.OK, MessageBoxIcon.Information)
         Catch ex As Exception
-            MessageBox.Show($"Router sync error: {ex.Message}", "Sync Router", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            UserMessages.ShowError(Me, "Sync Router", "Couldn't sync with the router.",
+                                   "Check the router address and admin password in Settings, then try again.", ex)
         Finally
             client?.Dispose()
             tsbSyncRouter.Enabled = True
@@ -449,8 +538,8 @@ Public Class Form1
 
         If ipList.Count = 0 Then
             MessageBox.Show(
-                $"Could not parse range: ""{rangeStr}""." & Environment.NewLine &
-                "Please check settings (Settings button).",
+                $"Couldn't read the range ""{rangeStr}""." & Environment.NewLine &
+                "Open Settings and check the range.",
                 "Range Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
@@ -538,7 +627,11 @@ Public Class Form1
             End If
         Next
 
-        If added > 0 Then isDataModified = True
+        If added > 0 Then
+            isDataModified = True
+            ' IP and MAC sorts rebuild the rows once instead of keeping a view sort, so new rows are placed explicitly.
+            ApplySort()
+        End If
         Return (onlineDevices.Count, added, skipped)
     End Function
 

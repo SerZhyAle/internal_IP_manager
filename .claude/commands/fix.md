@@ -41,9 +41,10 @@ grows past a handful of files or starts needing new types, stop and escalate to 
 - Anti-slop applies (`docs/CODE_QUALITY.md`).
 - A handled edge case or non-obvious cause earns one English *why* comment — nothing more.
 
-**Step 4 — Validate locally.** Run the narrowest meaningful check that proves the fix:
-a targeted test if one exists (add/adjust one if cheap and the project tests), else compile
-+ a manual run of the path. Record `expected | actual`.
+**Step 4 — Validate locally.** Run the narrowest meaningful check that proves the fix.
+Between releases, stay within the fast tier (<= 5 s: grep, diff inspection, or `pwsh -File .\build.ps1 check`
+per canon `TESTING_AND_QA.md` §2). Slower rungs (full build, manual run of the path) are release tier;
+if skipped, record as `RELEASE` for release pre-flight. Record `expected | actual`.
 
 **Step 5 — Report.** Root cause (1 line), fix (1 line), validation (1 line). If you found
 adjacent bugs, list them as follow-ups — do **not** fix them in this pass.

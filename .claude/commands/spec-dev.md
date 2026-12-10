@@ -12,7 +12,7 @@ one check, hard-stop on ambiguity - is what keeps a long plan from drifting.
 /spec-dev <ID-or-slug> --phase <NN>    # all remaining steps in one phase
 /spec-dev <ID-or-slug> --step <NN.M>   # a single step
 /spec-dev <ID-or-slug> --dry-run       # print the plan, write nothing
-/spec-dev <ID-or-slug> --verify-smoke  # after all phases, run /verify before flipping status
+/spec-dev <ID-or-slug> --verify-smoke  # release-tier: run /verify before flipping status (release pre-flight only)
 ```
 
 ## Status gate
@@ -61,15 +61,16 @@ After all planned steps in a phase:
   and acceptance includes manual testing, insert the verification tags now - one at each
   changed-flow entry across all phases (see `CLAUDE.md` §6). Tags are the last code edits,
   inserted **before** the phase check below so one run validates code + tags.
-- **Phase done criteria:** run each checkbox. For the phase's verification rung, run the
-  narrowest meaningful check the phase names (per `docs/VALIDATION.md`) - a compile / type-check,
-  a targeted test, or `dotnet build internal_IP_manager.sln` only when the phase touches packaging, resources, or wiring.
+- **Phase done criteria:** run each checkbox. For the phase's verification rung between releases,
+  run only fast checks (<= 5 s per canon `TESTING_AND_QA.md` §2 and `docs/VALIDATION.md`) -
+  grep, reading the diff, or `pwsh -File .\build.ps1 check`. Full build (`dotnet build`) is
+  release tier only and is not run between releases.
   Exit 0 → tick; non-zero → append the output tail and hard stop.
 - All ticked → flip the phase to ✅ Done, update the INDEX row + counter. Any unticked →
   leave 🚧, update the step counter only, hard stop.
 
 After all phases:
-- **Optional smoke (only `--verify-smoke`).** Run `/verify --build` once. PASS → proceed.
+- **Optional smoke (only `--verify-smoke`).** Release tier: run `/verify --build` once (release pre-flight only, or on explicit owner request). PASS → proceed.
   FAIL → abort the status flip, leave `In Progress`, log the failure.
 - **No manual-test gate** → flip strategic `Status:` to `Implemented`, add the date. No tags.
 - **Manual test is part of acceptance** → tags already inserted; flip status to
@@ -77,7 +78,7 @@ After all phases:
   file.
 - User-facing doc updates run **after** the build, never trigger a rebuild.
 - **Auto-chain to `/spec-check`** unless the status went to `BlockNeedUserTest` (then stop
-  and await the manual result, or run `/verify` if a target is available).
+  and await the manual result; `/verify` is release tier and not run between releases).
 
 **Chat output:** `<ID>: N steps done. Cursor: <next step>. [stop reason]. -> Running /spec-check..`
 

@@ -1,0 +1,12 @@
+{
+  "workbench.colorCustomizations": {
+    "editor.background": "#100C11",
+    "editorGutter.background": "#100C11",
+    "sideBar.background": "#0C090D",
+    "activityBar.background": "#241425",
+    "statusBar.background": "#1C0F1D",
+    "panel.background": "#0F0B0F",
+    "titleBar.activeBackground": "#241425",
+    "titleBar.inactiveBackground": "#1C0F1D"
+  }
+}

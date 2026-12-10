@@ -212,8 +212,7 @@ unchecked.>
 ## Phase done criteria
 - [ ] Every `Step NN.*` is `[x] done`.
 - [ ] Narrowest meaningful check for this phase passes - pick the lowest sufficient rung from
-      `docs/VALIDATION.md` (a compile / type-check, a targeted test, or `dotnet build internal_IP_manager.sln` only when
-      this phase touches packaging, resources, or wiring). Name the actual command here.
+      `docs/VALIDATION.md` (fast checks only between releases: grep, static check, `pwsh -File .\build.ps1 check`; <= 5 s per canon `TESTING_AND_QA.md` §2; no full build between releases). Name the actual command here.
 - [ ] Grep for `TODO(phase-<NN>)` returns zero hits.
 - [ ] Changelog entry added for every file in "Files touched".
 

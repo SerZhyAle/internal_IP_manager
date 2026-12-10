@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "product": "IP Manager",
+  "surfaces": [
+    { "id": "main", "class": "Form1", "name": "IP Manager", "form": "layer" },
+    { "id": "settings", "class": "FormSettings", "name": "Settings", "form": "layer" },
+    { "id": "help-layer", "class": "HelpLayer", "name": "Help", "form": "none",
+      "reason": "This is the help itself; F1, Esc or a click outside closes it (CONTEXT-HELP rule 4)." },
+    { "id": "messages", "name": "Message boxes", "form": "none", "sites": 15,
+      "reason": "Each message box and error dialog carries its own explanation (CONTEXT-HELP rule 4)." }
+  ]
+}

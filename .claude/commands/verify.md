@@ -1,4 +1,4 @@
-# Verify — Run-and-Observe Sanity Check
+# Verify — Run-and-Observe Sanity Check (Release Tier)
 
 > **GLOBAL DIRECTIVES (anti-bureaucracy):**
 > 1. Dry technical prose, no filler.
@@ -9,8 +9,11 @@ Lightweight check that a change **actually works when run**, not just that it co
 Build (optional), run/launch, walk a minimal scenario, capture output/logs, report
 PASS/FAIL with evidence. Read-only on specs and plans. Artifacts go to `tmp/`.
 
-This is the in-between tool: heavier than reading the diff, lighter than a full QA pass.
-Use it after `/quick`, `/fix`, or `/spec-dev` to catch a trivial breakage early.
+> **RELEASE TIER NOTICE (canon TESTING_AND_QA §2):**
+> This command belongs to the **release tier** (> 5 s). Between releases, no run-and-observe
+> check runs automatically; behaviour changes are validated by fast static rungs and recorded
+> as `RELEASE` audit items. Use `/verify` during release pre-flight (before `build.ps1 publish`)
+> or when the owner explicitly requests it.
 
 ## Usage
 
